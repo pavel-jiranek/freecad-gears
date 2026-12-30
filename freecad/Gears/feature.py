@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 
 import FreeCAD
@@ -224,20 +225,110 @@ def create_gear_body(doc, params: GearParameters):
     return body, feature
 
 
-def find_selected_gear():
-    selection = FreeCAD.GuiUp and __import__("FreeCADGui").Selection.getSelection()
-    if not selection:
-        return None
-    for obj in selection:
-        if hasattr(obj, "Proxy") and isinstance(getattr(obj, "Proxy", None), CylindricalGear):
-            return obj
-        if obj.TypeId == "PartDesign::Body":
-            for child in obj.Group:
-                if hasattr(child, "Proxy") and isinstance(getattr(child, "Proxy", None), CylindricalGear):
-                    return child
-        parent = obj.getParentGeoFeatureGroup() if hasattr(obj, "getParentGeoFeatureGroup") else None
-        if parent and parent.TypeId == "PartDesign::Body":
-            for child in parent.Group:
-                if hasattr(child, "Proxy") and isinstance(getattr(child, "Proxy", None), CylindricalGear):
-                    return child
+def _gear_from_object(obj):
+    if hasattr(obj, "Proxy") and isinstance(getattr(obj, "Proxy", None), CylindricalGear):
+        return obj
+    if obj.TypeId == "PartDesign::Body":
+        for child in obj.Group:
+            if hasattr(child, "Proxy") and isinstance(getattr(child, "Proxy", None), CylindricalGear):
+                return child
+    parent = obj.getParentGeoFeatureGroup() if hasattr(obj, "getParentGeoFeatureGroup") else None
+    if parent and parent.TypeId == "PartDesign::Body":
+        for child in parent.Group:
+            if hasattr(child, "Proxy") and isinstance(getattr(child, "Proxy", None), CylindricalGear):
+                return child
     return None
+
+
+def _gears_from_objects(objects):
+    gears = []
+    seen = set()
+    for obj in objects:
+        feature = _gear_from_object(obj)
+        if feature is None or feature.FullName in seen:
+            continue
+        seen.add(feature.FullName)
+        gears.append(feature)
+    return gears
+
+
+def find_selected_gears():
+    if not FreeCAD.GuiUp:
+        return []
+    selection = __import__("FreeCADGui").Selection.getSelection()
+    return _gears_from_objects(selection)
+
+
+def find_selected_gear():
+    gears = find_selected_gears()
+    return gears[0] if gears else None
+
+
+def movable_object(feature):
+    parent = feature.getParentGeoFeatureGroup() if hasattr(feature, "getParentGeoFeatureGroup") else None
+    if parent and parent.TypeId == "PartDesign::Body":
+        return parent
+    return feature
+
+
+def pose_from_gear_feature(feature):
+    from .gear_math import compute_geometry
+    from .gear_phase import pose_from_axes
+
+    placement = feature.getGlobalPlacement() if hasattr(feature, "getGlobalPlacement") else feature.Placement
+    origin = placement.Base
+    rotation = placement.Rotation
+    axis = rotation.multVec(FreeCAD.Vector(0, 0, 1))
+    x_axis = rotation.multVec(FreeCAD.Vector(1, 0, 0))
+    geom = compute_geometry(params_from_feature(feature))
+    return pose_from_axes(
+        (origin.x, origin.y, origin.z),
+        (axis.x, axis.y, axis.z),
+        (x_axis.x, x_axis.y, x_axis.z),
+        geom,
+    )
+
+
+def _global_placement(obj):
+    if hasattr(obj, "getGlobalPlacement"):
+        return FreeCAD.Placement(obj.getGlobalPlacement())
+    return FreeCAD.Placement(obj.Placement)
+
+
+def _set_global_placement(obj, global_placement):
+    parent = obj.getParentGeoFeatureGroup() if hasattr(obj, "getParentGeoFeatureGroup") else None
+    if parent is None:
+        obj.Placement = global_placement
+        return
+    obj.Placement = _global_placement(parent).inverse().multiply(global_placement)
+
+
+def apply_phase_result(feature, result):
+    target = movable_object(feature)
+    feature_global = _global_placement(feature)
+    target_global = _global_placement(target)
+    translation = FreeCAD.Vector(*result.translation)
+    axis = feature_global.Rotation.multVec(FreeCAD.Vector(0, 0, 1))
+    center = feature_global.Base + translation
+    rotation = FreeCAD.Rotation(axis, math.degrees(result.rotation_rad))
+    new_base = target_global.Base + translation
+    # rotate about the second gear's own axis through its translated center
+    offset = new_base - center
+    new_base = center + rotation.multVec(offset)
+    new_rotation = rotation.multiply(target_global.Rotation)
+    _set_global_placement(target, FreeCAD.Placement(new_base, new_rotation))
+
+
+def compute_phase_for_features(feature1, feature2, distance_mode, flank):
+    from .gear_phase import compute_phase
+
+    pose1 = pose_from_gear_feature(feature1)
+    pose2 = pose_from_gear_feature(feature2)
+    return compute_phase(pose1, pose2, distance_mode, flank)
+
+
+def phase_gear_features(feature1, feature2, distance_mode, flank):
+    result = compute_phase_for_features(feature1, feature2, distance_mode, flank)
+    apply_phase_result(feature2, result)
+    feature2.Document.recompute()
+    return result

@@ -5,7 +5,12 @@ from __future__ import annotations
 import math
 from typing import Iterable
 
-from .gear_math import GearGeometry, involute
+try:
+    from .gear_math import GearGeometry, involute
+except ImportError:
+    if __package__:
+        raise
+    from gear_math import GearGeometry, involute
 
 Point = tuple[float, float]
 

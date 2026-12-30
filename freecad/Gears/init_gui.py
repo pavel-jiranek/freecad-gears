@@ -15,7 +15,7 @@ class GearsWorkbench(FreeCADGui.Workbench):
     def Initialize(self):
         from . import commands  # noqa: F401
 
-        command_list = ["Gears_CreateCylindricalGear", "Gears_EditCylindricalGear"]
+        command_list = ["Gears_CreateCylindricalGear", "Gears_EditCylindricalGear", "Gears_PhaseGears"]
         self.appendToolbar("Gears", command_list)
         self.appendMenu("Gears", command_list)
 

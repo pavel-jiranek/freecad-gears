@@ -254,7 +254,7 @@ class GearTaskPanel:
         FreeCADGui.Control.closeDialog()
 
 
-def show_task_panel(panel: GearTaskPanel) -> None:
+def show_task_panel(panel) -> None:
     global _ACTIVE_PANEL
     if FreeCADGui.Control.activeDialog():
         FreeCADGui.Control.closeDialog()

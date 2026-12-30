@@ -7,7 +7,8 @@ import os
 import FreeCAD
 import FreeCADGui
 
-from .feature import find_selected_gear
+from .feature import find_selected_gear, find_selected_gears
+from .phase_panel import show_phase_panel
 from .task_panel import show_create_panel
 
 _ICON_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "resources", "icons")
@@ -53,5 +54,24 @@ class EditCylindricalGearCommand:
         gui_doc.setEdit(feature.Name)
 
 
+class PhaseGearsCommand:
+    def GetResources(self):
+        return {
+            "MenuText": "Phase gears",
+            "ToolTip": "Rotate the second selected gear so the chosen flanks touch",
+            "Pixmap": os.path.join(_ICON_DIR, "gears.svg"),
+        }
+
+    def IsActive(self):
+        return len(find_selected_gears()) == 2
+
+    def Activated(self):
+        if len(find_selected_gears()) != 2:
+            FreeCAD.Console.PrintError("Select two gear bodies or gear features first.\n")
+            return
+        show_phase_panel()
+
+
 FreeCADGui.addCommand("Gears_CreateCylindricalGear", CreateCylindricalGearCommand())
 FreeCADGui.addCommand("Gears_EditCylindricalGear", EditCylindricalGearCommand())
+FreeCADGui.addCommand("Gears_PhaseGears", PhaseGearsCommand())

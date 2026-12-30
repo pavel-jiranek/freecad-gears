@@ -59,6 +59,8 @@ The workbench folder must contain `package.xml`, `Init.py`, and `InitGui.py`.
 5. Click **OK**. A single PartDesign Body appears at the origin, with the gear axis along Z. **Cancel** leaves the document unchanged.
 6. To change the gear later, select the gear body or `CylindricalGear` feature and use **Edit gear**, or double-click the `CylindricalGear` feature. The same Tasks panel opens with the current values. You can also edit the feature Data properties.
 
+7. To mesh two gears, place them with parallel axes, select the fixed gear first and the gear to rotate second, then run **Phase gears**. The Tasks panel can keep the current center distance or move the second gear to the reference or operating center distance, and can phase on the left or right flank of the second gear. Only compatible pairs can be phased: same normal module, same normal pressure angle, matching helix hands, and external-external or internal-external. If involute flank contact is impossible, neither gear moves.
+
 Computed read-only properties include transverse module, reference/tip/root/base diameters, and tooth thickness.
 
 ## Development tests
@@ -74,4 +76,5 @@ Solid generation tests (Flatpak FreeCAD):
 ```bash
 flatpak run --filesystem="$PWD" --command=FreeCADCmd org.freecad.FreeCAD "$PWD/tests/freecad_test_solids.py"
 flatpak run --filesystem="$PWD" --command=FreeCADCmd org.freecad.FreeCAD "$PWD/tests/freecad_test_feature.py"
+flatpak run --filesystem="$PWD" --command=FreeCADCmd org.freecad.FreeCAD "$PWD/tests/freecad_test_phase.py"
 ```
