@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
+  <name>Gears</name>
+  <version>0.1.0</version>
+  <date>2026-12-30</date>
+  <description>Parametric generation of cylindrical spur and helical gears, external and internal.</description>
+  <maintainer email="pavel@localhost">pavel</maintainer>
+  <license file="LICENSE">MIT</license>
+  <url type="repository">https://github.com/pavel-jiranek/freecad-gears</url>
+  <freecadmin>1.1.0</freecadmin>
+  <icon>freecad/Gears/resources/icons/gears.svg</icon>
+  <content>
+    <workbench>
+      <name>Gears</name>
+      <classname>GearsWorkbench</classname>
+      <subdirectory>./</subdirectory>
+      <icon>freecad/Gears/resources/icons/gears.svg</icon>
+    </workbench>
+  </content>
+</package>

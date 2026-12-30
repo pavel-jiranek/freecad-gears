@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="8" fill="#1f6b4a"/>
+  <g fill="#f4f1e8" transform="translate(28 32)">
+    <path d="M-3.2-20h6.4l1 5a14 14 0 0 1 4.4 1.8L12.6-16l4.5 4.5-2.9 4a14 14 0 0 1 1.8 4.4L21-3.2v6.4l-5 1a14 14 0 0 1-1.8 4.4l2.9 4-4.5 4.5-4-2.9a14 14 0 0 1-4.4 1.8L3.2 21h-6.4l-1-5a14 14 0 0 1-4.4-1.8L-12.6 16l-4.5-4.5 2.9-4a14 14 0 0 1-1.8-4.4L-21 3.2v-6.4l5-1a14 14 0 0 1 1.8-4.4L-16.1-12.6l4.5-4.5 4 2.9a14 14 0 0 1 4.4-1.8z"/>
+    <circle r="6" fill="#1f6b4a"/>
+  </g>
+  <path d="M46 14h6v10h10v6H52v10h-6V30H36v-6h10z" fill="#ffff00" stroke="#1a1a1a" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke fill"/>
+</svg>

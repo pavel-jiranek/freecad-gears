@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+*.FCStd
+*.FCStd1
+.pytest_cache/
+.coverage
